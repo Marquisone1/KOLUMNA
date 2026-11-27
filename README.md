@@ -30,7 +30,7 @@ The speaker button in the top bar opens a volume slider with a mute switch; leve
 
 ## Couch mode
 
-For playing together in one room with a TV. On the TV (or a laptop connected to it), choose **TV as the card table** on the start screen. That device takes no seat: in the lobby it shows a large QR code, and once the game runs it shows only the 3D table, seen from above, with everyone's grid, the piles and the characters. Everyone else scans the QR code with their phone, enters a name and plays on the phone: the phone shows their own cards, the deck, the discard pile, the card they drew and who is playing. The TV never shows face-down values or a card drawn from the deck. Any seated player may start the game and move on between rounds; the settings stay with the TV.
+For playing together in one room with a TV. On the TV (or a laptop connected to it), choose **TV as the card table** on the start screen. That device takes no seat: in the lobby it shows a large QR code, and once the game runs it shows only the 3D table, seen from above, with everyone's grid, the piles and the characters. Everyone else scans the QR code with their phone, enters a name and plays on the phone: the phone shows their own cards, the deck, the discard pile, the card they drew and who is playing. The TV never shows face-down values; like every player, it sees the card just drawn from the deck. Any seated player may start the game and move on between rounds; the settings stay with the TV.
 
 ## 3D table
 
