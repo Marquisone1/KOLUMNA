@@ -77,28 +77,19 @@ export function blankState(hostId: string): GameState {
   };
 }
 
-/** The view one player is allowed to see: no deck order, no face-down values, and no opponent's drawn deck card. */
-export function publicView(s: GameState, forPid?: string): GameState {
+/** The view one player is allowed to see: no deck order, no face-down grid values. */
+export function publicView(s: GameState, _forPid?: string): GameState {
   const v: GameState = structuredClone(s);
   v.deckCount = s.deck.length;
   v.deck = [];
   for (const p of v.players) {
     for (const col of p.grid) for (const slot of col) if (!slot.up) slot.card.v = null;
   }
-  const activeId = s.players[s.turn]?.id;
-  if (v.drawn && s.stage === 'deckDrawn' && (!forPid || forPid !== activeId)) {
-    v.drawn = { id: v.drawn.id, v: null };
-  }
   return v;
 }
 
 export function publicStep(step: Step, forPid?: string): Step {
-  const state = publicView(step.state, forPid);
-  let ev = structuredClone(step.ev);
-  if (ev.k === 'draw' && (!forPid || ev.p !== forPid)) {
-    ev = { ...ev, card: { id: ev.card.id, v: null } };
-  }
-  return { ev, state };
+  return { ev: structuredClone(step.ev), state: publicView(step.state, forPid) };
 }
 
 type Result = { ok: true; steps: Step[] } | { ok: false; err: string; steps: Step[] };

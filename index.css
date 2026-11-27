@@ -165,14 +165,14 @@ h1, h2 { margin: 0; font-weight: 500; }
   position: relative; display: inline-block; flex: none;
   width: var(--cw); height: calc(var(--cw) * 1.4);
   border-radius: calc(var(--cw) * 0.11);
-  perspective: calc(var(--cw) * 9);
-  transition: transform 160ms var(--ease);
+  perspective: calc(var(--cw) * 10);
+  transition: transform 220ms var(--ease);
 }
 .card-inner {
   position: absolute; inset: 0; border-radius: inherit;
   transform-style: preserve-3d;
   transform: rotateY(180deg);
-  transition: transform 460ms var(--ease);
+  transition: transform 500ms var(--ease);
   transition-delay: var(--delay, 0ms);
 }
 .card.is-up .card-inner { transform: rotateY(0deg); }
@@ -180,6 +180,7 @@ h1, h2 { margin: 0; font-weight: 500; }
   position: absolute; inset: 0; border-radius: inherit;
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
   box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3), 0 calc(var(--cw) * 0.05) calc(var(--cw) * 0.14) rgba(0, 0, 0, 0.28);
+  transition: box-shadow 220ms var(--ease);
   overflow: hidden;
 }
 
@@ -251,17 +252,18 @@ button.card { display: inline-block; }
 .card.is-selectable { cursor: pointer; }
 .card.is-selectable .card-face { box-shadow: 0 0 0 2px var(--accent-soft), 0 calc(var(--cw) * 0.05) calc(var(--cw) * 0.14) rgba(0, 0, 0, 0.28); }
 @media (hover: hover) {
-  .card.is-selectable:hover { transform: translateY(-4px); }
-  .card.is-selectable:hover .card-face { box-shadow: 0 0 0 2px var(--accent), 0 10px 20px rgba(0, 0, 0, 0.35); }
+  .card.is-selectable:hover { transform: translateY(-5px) scale(1.025); }
+  .card.is-selectable:hover .card-face { box-shadow: 0 0 0 2px var(--accent), 0 12px 24px rgba(0, 0, 0, 0.4); }
 }
-.card.is-selectable:active { transform: translateY(-1px) scale(0.98); }
+.card.is-selectable:active { transform: translateY(-1px) scale(0.975); }
 
-.card.is-clearing { transform: translateY(-6px); transition-duration: 260ms; }
-.card.is-clearing .card-face { box-shadow: 0 0 0 2px var(--text), 0 12px 24px rgba(0, 0, 0, 0.4); }
+.card.is-clearing { transform: translateY(-8px) scale(1.04); transition: transform 300ms var(--ease); }
+.card.is-clearing .card-face { box-shadow: 0 0 0 2px var(--text), 0 0 20px rgba(239, 233, 222, 0.28), 0 14px 28px rgba(0, 0, 0, 0.44); }
 
-.card.is-dealt { animation: deal-in 420ms var(--ease) both; animation-delay: var(--deal, 0ms); }
+.card.is-dealt { animation: deal-in 480ms var(--ease) both; animation-delay: var(--deal, 0ms); }
 @keyframes deal-in {
-  from { opacity: 0; transform: translateY(-14px) scale(0.94); }
+  from { opacity: 0; transform: translateY(-22px) scale(0.88) rotate(-4deg); }
+  70% { opacity: 1; }
   to { opacity: 1; transform: none; }
 }
 
@@ -269,10 +271,11 @@ button.card { display: inline-block; }
   display: grid; place-items: center;
   width: var(--cw); height: calc(var(--cw) * 1.4); border-radius: calc(var(--cw) * 0.11);
   border: 1px dashed var(--hair-strong); color: var(--muted); font-size: 12px;
+  transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
 }
 
 .flight-layer { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
-.flight-layer .card { position: absolute; transform-origin: 0 0; border-radius: calc(var(--cw) * 0.11); will-change: transform; }
+.flight-layer .card { position: absolute; transform-origin: 50% 50%; border-radius: calc(var(--cw) * 0.11); will-change: transform; }
 
 /* ---------- home ---------- */
 
@@ -357,13 +360,24 @@ button.card { display: inline-block; }
   display: flex; flex-direction: column; gap: 8px; min-width: 0;
   padding: 12px; border-radius: 14px;
   background: var(--surface); border: 1px solid var(--hair);
-  transition: background-color 240ms var(--ease), border-color 240ms var(--ease), opacity 240ms var(--ease);
+  transition: background-color 280ms var(--ease), border-color 280ms var(--ease), box-shadow 280ms var(--ease), opacity 240ms var(--ease);
 }
-.board.is-turn { background: var(--raised); border-color: var(--accent-soft); }
+.board.is-turn {
+  background: var(--raised);
+  border-color: var(--accent-soft);
+  box-shadow: 0 0 0 1px rgba(227, 163, 74, 0.14), 0 12px 32px rgba(0, 0, 0, 0.24);
+}
+.board.is-turn .seat-dot {
+  animation: seat-pulse 2.2s var(--ease) infinite;
+}
+@keyframes seat-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(227, 163, 74, 0.45); transform: scale(1); }
+  50% { box-shadow: 0 0 0 5px rgba(227, 163, 74, 0); transform: scale(1.15); }
+}
 .board.is-offline { opacity: 0.6; }
 .board-head { display: flex; align-items: center; gap: 8px; min-height: 20px; font-size: 13px; }
 .board-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-.board-score { margin-left: auto; font-size: 15px; font-weight: 500; padding-left: 8px; }
+.board-score { margin-left: auto; font-size: 15px; font-weight: 500; padding-left: 8px; transition: color 220ms var(--ease); }
 .target-row { display: flex; align-items: center; gap: 8px; }
 .target-rule { position: relative; display: block; flex: 1; height: 2px; border-radius: 1px; background: var(--hair); overflow: hidden; }
 .target-rule > span { position: absolute; inset: 0; background: var(--seat); transform-origin: left center; transition: transform 700ms var(--ease); }
@@ -373,15 +387,20 @@ button.card { display: inline-block; }
 .grid-empty { width: var(--cw); height: calc(var(--cw) * 1.4 * 3); }
 .board-foot { display: flex; justify-content: center; font-size: 12px; min-height: 16px; }
 
-.card.is-peer-hover { transform: translateY(-3px); }
-.card.is-peer-hover .card-face { box-shadow: 0 0 0 2px var(--seat, var(--accent)), 0 calc(var(--cw) * 0.06) calc(var(--cw) * 0.16) rgba(0, 0, 0, 0.38); }
+.card.is-peer-hover { transform: translateY(-4px) scale(1.02); }
+.card.is-peer-hover .card-face { box-shadow: 0 0 0 2px var(--seat, var(--accent)), 0 calc(var(--cw) * 0.08) calc(var(--cw) * 0.2) rgba(0, 0, 0, 0.4); }
 .peer-cursor {
   position: absolute;
   z-index: 20;
   pointer-events: none;
   transform: translate(-2px, -2px);
-  transition: left 55ms linear, top 55ms linear, opacity 150ms var(--ease);
+  transition: left 60ms linear, top 60ms linear, opacity 160ms var(--ease);
+  animation: cursor-pop 160ms var(--ease) both;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+}
+@keyframes cursor-pop {
+  from { opacity: 0; transform: translate(-2px, -2px) scale(0.75); }
+  to { opacity: 1; transform: translate(-2px, -2px) scale(1); }
 }
 .peer-cursor svg { display: block; }
 
@@ -394,7 +413,7 @@ button.card { display: inline-block; }
 .pile { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .pile-label { font-size: 12px; color: var(--text-2); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .deck, .discard, .hand { position: relative; width: var(--cw); height: calc(var(--cw) * 1.4); border-radius: calc(var(--cw) * 0.11); }
-.deck > .card, .discard > .card, .discard > .slot-empty { position: absolute; left: 0; top: 0; }
+.deck > .card, .discard > .card, .discard > .slot-empty { position: absolute; left: 0; top: 0; transition: transform 220ms var(--ease); }
 .deck .deck-under { transform: translate(3px, 3px); }
 .deck .deck-under-2 { transform: translate(6px, 6px); }
 .discard .discard-under { transform: rotate(-5deg); }
@@ -403,26 +422,38 @@ button.card { display: inline-block; }
 .discard.is-selectable > .card:last-child .card-face { box-shadow: 0 0 0 2px var(--accent-soft), 0 4px 10px rgba(0, 0, 0, 0.3); }
 @media (hover: hover) {
   .deck.is-selectable:hover > .card:last-child,
-  .discard.is-selectable:hover > .card:last-child { transform: translateY(-4px); }
+  .discard.is-selectable:hover > .card:last-child { transform: translateY(-5px) scale(1.02); }
   .deck.is-selectable:hover > .card:last-child .card-face,
-  .discard.is-selectable:hover > .card:last-child .card-face { box-shadow: 0 0 0 2px var(--accent), 0 10px 20px rgba(0, 0, 0, 0.35); }
+  .discard.is-selectable:hover > .card:last-child .card-face { box-shadow: 0 0 0 2px var(--accent), 0 12px 24px rgba(0, 0, 0, 0.38); }
 }
+.deck.is-selectable:active > .card:last-child,
+.discard.is-selectable:active > .card:last-child { transform: translateY(-1px) scale(0.98); }
+
+.hand .card.is-held { animation: held-float 2.8s ease-in-out infinite; }
 .hand .card.is-held .card-face { box-shadow: 0 0 0 1px var(--hair-strong), 0 14px 28px rgba(0, 0, 0, 0.45); }
+@keyframes held-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
 .pile-hand.has-card .pile-label { color: var(--text); }
 
 .status { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 52px; text-align: center; }
-.status-main { font-size: 15px; text-wrap: balance; }
+.status-main { font-size: 15px; text-wrap: balance; transition: color 200ms var(--ease); }
 .status-main.tone-mine { color: var(--text); font-weight: 500; }
 .status-main.tone-wait { color: var(--text-2); }
 .status-final { font-size: 13px; color: var(--accent); }
 
 .toast {
   position: absolute; top: -48px; left: 50%; transform: translateX(-50%);
-  padding: 8px 12px; border-radius: 10px; font-size: 13px; white-space: nowrap;
+  padding: 8px 14px; border-radius: 10px; font-size: 13px; white-space: nowrap;
   background: var(--raised); border: 1px solid var(--hair-strong); color: var(--text);
-  animation: toast-in 260ms var(--ease) both;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  animation: toast-in 320ms var(--ease) both;
 }
-@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 6px); } }
+@keyframes toast-in {
+  from { opacity: 0; transform: translate(-50%, 10px) scale(0.95); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
 
 /* ---------- score sheet ---------- */
 

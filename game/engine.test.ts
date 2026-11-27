@@ -35,17 +35,18 @@ test('game lifecycle: lobby, setup flips, play turn, and publicView masking', ()
   assert.equal(game.s.stage, 'deckDrawn');
   assert.notEqual(game.s.drawn, null);
 
-  // Active player sees drawn card value; opponent sees v: null until placed on board or discard
+  // Active player and opponent both see the drawn card value; face-down grid cards remain masked
   const stepForDrawer = publicStep(drawRes.steps[0], activeId);
   const stepForOpponent = publicStep(drawRes.steps[0], otherId);
   assert.notEqual(stepForDrawer.state.drawn?.v, null);
-  assert.equal(stepForOpponent.state.drawn?.v, null);
+  assert.notEqual(stepForOpponent.state.drawn?.v, null);
+  assert.equal(stepForDrawer.state.drawn?.v, stepForOpponent.state.drawn?.v);
   if (stepForDrawer.ev.k === 'draw' && stepForOpponent.ev.k === 'draw') {
     assert.notEqual(stepForDrawer.ev.card.v, null);
-    assert.equal(stepForOpponent.ev.card.v, null);
+    assert.notEqual(stepForOpponent.ev.card.v, null);
   }
 
-  // Once placed on discard (toss) or swapped onto board, opponent sees the card value
+  // Once placed on discard (toss), opponent sees it on the discard pile
   const tossRes = game.apply(activeId, { a: 'toss' });
   assert.equal(tossRes.ok, true);
   const tossForOpponent = publicStep(tossRes.steps[0], otherId);
