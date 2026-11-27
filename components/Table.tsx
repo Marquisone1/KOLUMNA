@@ -124,7 +124,7 @@ export function Table({ view, me, isHost, busy, lastEv, hovers, send, onHover, c
           <div className={'pile pile-hand' + (view.drawn ? ' has-card' : '')}>
             <div className="hand" style={{ '--cw': pileW + 'px' } as CSSProperties} data-anchor="hand">
               {view.drawn
-                ? <Card id={view.drawn.id} v={view.drawn.v} up={view.drawn.v !== null} w={pileW} className="is-held" />
+                ? <Card id={view.drawn.id} v={view.drawn.v} up w={pileW} className="is-held" />
                 : <EmptySlot w={pileW} />}
             </div>
             <span className="pile-label">
