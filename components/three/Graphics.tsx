@@ -56,8 +56,21 @@ export function PostEffects() {
     composer.setPixelRatio(gl.getPixelRatio());
     composer.setSize(size.width, size.height);
   }, [composer, gl, size.width, size.height, dpr]);
-  useEffect(() => () => composer.dispose(), [composer]);
-  useFrame((_, dt) => composer.render(dt), 1);
+  // the composer only frees its own two buffers; the passes hold more of their own
+  useEffect(() => () => {
+    composer.passes.forEach((p) => p.dispose());
+    composer.dispose();
+  }, [composer]);
+  // The occlusion pass draws the scene a second time, which would redraw the shadow map as well:
+  // refresh it once per frame, by hand
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    return () => { gl.shadowMap.autoUpdate = true; };
+  }, [gl]);
+  useFrame((_, dt) => {
+    gl.shadowMap.needsUpdate = true;
+    composer.render(dt);
+  }, 1);
   return null;
 }
 
