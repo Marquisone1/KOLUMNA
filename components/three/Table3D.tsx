@@ -11,7 +11,7 @@ import { SEAT_COLORS } from '../PlayerBoard';
 import { Icon } from '../Icon';
 import { TableStage, TT_H, stageRef } from './stage';
 import { Characters } from './characters';
-import { computeLayout, sitterPoint, type Layout } from './layout';
+import { FLOOR_Y, computeLayout, sitterPoint, type Layout } from './layout';
 import { feltTexture, leatherTexture, loadCardFonts, redrawCards, setAnisotropy, woodTexture } from './textures';
 import { DEFAULT_ROOM, ROOMS, type RoomId } from './rooms';
 import { threeAnimator } from './animator3d';
@@ -36,8 +36,6 @@ interface Props {
 // Room for the HTML status at the top and your own name plate at the bottom, in px
 const HUD_TOP = 64;
 const HUD_BOTTOM = 40;
-/** Floor height below the table top (a table is about 74 cm high) */
-const FLOOR_Y = -7.4;
 
 /** Things the frame loop writes into the DOM: name plates over heads, the deck count */
 interface Overlay {
@@ -114,7 +112,7 @@ export default function Table3D({ view, me, isHost, busy, lastEv, hovers, send, 
   );
   // how far out the chairs stand, for rooms that need to build under them; rounded so it rarely changes
   const reach = useMemo(
-    () => Math.ceil(Math.max(layout.table.r + 6, ...layout.seats.map((s) => sitterPoint(s).length() + 3))),
+    () => Math.ceil(Math.max(layout.table.r + 6, ...layout.seats.map((s) => sitterPoint(s).length() + layout.figures.back + 3))),
     [layout],
   );
   // the room the host picked; ?world=… overrides it (handy for a quick look)
@@ -430,7 +428,7 @@ export default function Table3D({ view, me, isHost, busy, lastEv, hovers, send, 
           <StageDriver stage={stage} chars={chars} />
           <primitive object={chars.root} />
           <primitive object={stage.root} onPointerMove={onMove} onPointerOut={onOut} onClick={onClick} />
-          <OverlayDriver overlay={overlay} chars={chars} layout={layout} stage={stage} />
+          <OverlayDriver overlay={overlay} chars={chars} layout={layout} stage={stage} tv={m.meIdx < 0} />
           {loaded && !shown && <FirstFrames onDone={() => setShown(true)} />}
         </Canvas>
       )}
@@ -645,7 +643,7 @@ function StageDriver({ stage, chars }: { stage: TableStage; chars: Characters })
 }
 
 /** Each frame: put the name plates over the heads and the deck count under the deck */
-function OverlayDriver({ overlay, chars, layout, stage }: { overlay: RefObject<Overlay>; chars: Characters; layout: Layout; stage: TableStage }) {
+function OverlayDriver({ overlay, chars, layout, stage, tv }: { overlay: RefObject<Overlay>; chars: Characters; layout: Layout; stage: TableStage; tv: boolean }) {
   const { camera, size } = useThree();
   const v = useMemo(() => new THREE.Vector3(), []);
   // name plates stay on screen even when the head is out of view; the deck tag just hides
@@ -657,6 +655,8 @@ function OverlayDriver({ overlay, chars, layout, stage }: { overlay: RefObject<O
     if (clamp) {
       if (behind) { x = size.width - x; y = HUD_TOP + 30; }
       const half = el.offsetWidth / 2 + 8;
+      // on the TV plates hang outward from the head, away from the table, so they do not cover cards
+      if (tv && Math.abs(p.x) > 0.04) x += Math.sign(p.x) * half;
       x = Math.max(half, Math.min(size.width - half, x));
       y = Math.max(HUD_TOP + 30, Math.min(size.height - HUD_BOTTOM - 10, y));
     } else if (behind || p.x < -1.1 || p.x > 1.1 || p.y < -1.1 || p.y > 1.1) {
@@ -694,7 +694,8 @@ function OverlayDriver({ overlay, chars, layout, stage }: { overlay: RefObject<O
         if (y !== b.y) b.el.style.top = y + 'px';
         boxes.push({ x: b.x, y, w: b.w, h: b.h });
       });
-    if (o.deck) { const w = stage.worldOnTurntable(layout.deck.x, layout.deck.z + 0.95); place(o.deck, v.set(w.x, TT_H, w.z), false); }
+    // on the TV the turntable is seen from above and turns under the label, so there it stays in front of the turntable
+    if (o.deck) { const w = tv ? { x: 0, z: 2.5 } : stage.worldOnTurntable(layout.deck.x, layout.deck.z + 0.95); place(o.deck, v.set(w.x, TT_H, w.z), false); }
   });
   return null;
 }

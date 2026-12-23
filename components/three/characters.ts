@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { GameEvent, GameState } from '../../game/types';
 import { SEAT_COLORS } from '../PlayerBoard';
-import { EYE_Y, opponentHandPose, seatPoint, sitterPoint, type Layout, type Seat } from './layout';
+import { EYE_Y, FLOOR_Y as FLOOR, figurePoint, opponentHandPose, seatPoint, type Layout, type Seat } from './layout';
 import { CHARACTER_HEIGHT, CHARACTER_MODELS, REACTION_CLIPS, SEATED_CLIP, UPPER_BODY } from './characterModels';
 
 // The people at the table. Each opponent sits on a chair at their seat as an animated character
@@ -9,7 +9,6 @@ import { CHARACTER_HEIGHT, CHARACTER_MODELS, REACTION_CLIPS, SEATED_CLIP, UPPER_
 // in the seat colour sits there instead. Heads turn to wherever the game is, and the figures
 // react to what happens to them: picking up a card, swapping, cheering at a cleared column.
 
-const FLOOR = -7.4;
 const WOOD = '#6b4123';
 
 function mat(color: string, rough = 0.85) {
@@ -170,14 +169,14 @@ export class Characters {
       if (!seat || p.id === me) return;
       const color = SEAT_COLORS[p.seat % 6];
       const root = new THREE.Group();
-      const sp = sitterPoint(seat);
-      root.position.set(sp.x, 0, sp.z);
+      root.position.copy(figurePoint(seat, layout.figures));
+      root.scale.setScalar(layout.figures.s);
       root.rotation.y = seat.yaw;
       const seatChair = chair(-2.7, color);
       root.add(seatChair);
       const ph = placeholder(color);
       root.add(ph.body);
-      const fig: Figure = { root, body: ph.body, head: ph.head, additive: false, rig: null, yaw: 0, pitch: 0, lean: 0, goalYaw: 0, goalPitch: 0, goalLean: 0, seat, playerId: p.id, top: EYE_Y + 2.3 };
+      const fig: Figure = { root, body: ph.body, head: ph.head, additive: false, rig: null, yaw: 0, pitch: 0, lean: 0, goalYaw: 0, goalPitch: 0, goalLean: 0, seat, playerId: p.id, top: root.position.y + (EYE_Y + 2.3) * layout.figures.s };
       this.root.add(root);
       this.figures.set(p.id, fig);
       const path = CHARACTER_MODELS.length ? CHARACTER_MODELS[k++ % CHARACTER_MODELS.length] : '';
@@ -275,7 +274,7 @@ export class Characters {
     if (headBone) {
       fig.head = headBone;
       fig.additive = true;
-      fig.top = Math.max(EYE_Y + 1, headBone.getWorldPosition(vTmp).y + 4.4);
+      fig.top = Math.max(fig.root.position.y + (EYE_Y + 1) * fig.root.scale.y, headBone.getWorldPosition(vTmp).y + 4.4 * fig.root.scale.y);
     } else {
       fig.head = new THREE.Object3D();
     }

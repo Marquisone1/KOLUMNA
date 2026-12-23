@@ -18,6 +18,8 @@ export const EDGE = GRID_D / 2 + 1.05;
 export const SITTER = EDGE + 1.6;
 /** Eye height above the table top */
 export const EYE_Y = 4.8;
+/** Floor height below the table top (a table is about 74 cm high) */
+export const FLOOR_Y = -7.4;
 
 export interface Pose {
   x: number;
@@ -53,6 +55,8 @@ export interface Layout {
   eye: THREE.Vector3;
   camera: { pos: THREE.Vector3; target: THREE.Vector3; fov: number };
   portrait: boolean;
+  /** how large the players are, standing on the floor, and how far their chairs are pulled back from the table */
+  figures: { s: number; back: number };
 }
 
 /** Rotate a seat-local offset into world space (local +Z points away from the table centre); offsets scale with the seat */
@@ -99,6 +103,12 @@ export function opponentHandPose(seat: Seat, up: boolean): Pose {
 export function sitterPoint(seat: Seat) {
   const p = seatPointRaw(seat, 0, edgeOf(seat) + 1.6);
   return new THREE.Vector3(p.x, 0, p.z);
+}
+
+/** Where a figure's chair stands */
+export function figurePoint(seat: Seat, figures: Layout['figures']) {
+  const p = seatPointRaw(seat, 0, edgeOf(seat) + 1.6 + figures.back);
+  return new THREE.Vector3(p.x, FLOOR_Y * (1 - figures.s), p.z);
 }
 
 /** Everyone sits evenly round the table, as at a real one: with n players, one every 360/n degrees */
@@ -173,7 +183,7 @@ export function computeLayout(n: number, meIdx: number, aspect: number, hudTop: 
   must.push(new THREE.Vector3(-2, 0, 0), new THREE.Vector3(2, 0, 0));
   must.push(new THREE.Vector3(toss.x + 0.5, 0, toss.z + 0.3));
   const camera = fitEyes(eye, [[...must, ...grids, ...heads], [...must, ...grids], must], aspect, hudTop, hudBottom, portrait ? 84 : 70);
-  return { seats, deck, discard, toss, handMine, table, eye, camera, portrait };
+  return { seats, deck, discard, toss, handMine, table, eye, camera, portrait, figures: { s: 1, back: 0 } };
 }
 
 /**
@@ -259,7 +269,10 @@ function spectatorLayout(n: number, aspect: number, hudTop: number, hudBottom: n
   // nobody presses the discard button on the TV: it stays sunk under the felt in the middle
   const toss = { x: 0, z: 0 };
   const handMine: Pose = { x: 0, y: -2, z: 0, yaw: 0, tilt: 0, flip: 0, s: 1 };
-  // high above the front of the table, steep enough that the nearest players' heads do not hide their cards
+  // Seen from above the front edge, full-size heads hide up to a quarter of the nearest players' cards.
+  // Slightly smaller figures, their chairs pulled back a little, leave every card in view.
+  const figures = { s: 0.8, back: 1.3 };
+  // high above the front of the table
   // (under the bar's ceiling beams at 21, and clear of the lamp shade over the middle of the table)
   const eye = new THREE.Vector3(0, 18, table.r * (portrait ? 0.95 : 0.8) + 3);
   const pts: THREE.Vector3[] = [];
@@ -271,7 +284,8 @@ function spectatorLayout(n: number, aspect: number, hudTop: number, hudBottom: n
       const p = seatPoint(seat, lx, lz);
       pts.push(new THREE.Vector3(p.x, 0, p.z));
     }
-    heads.push(sitterPoint(seat).setY(EYE_Y + 1.5));
+    const f = figurePoint(seat, figures);
+    heads.push(f.setY(f.y + (EYE_Y + 1.5) * figures.s));
   });
   pts.push(new THREE.Vector3(-2.2, 0, 0), new THREE.Vector3(2.2, 0, 0));
   // the whole round table, not only the grids on it
@@ -280,5 +294,5 @@ function spectatorLayout(n: number, aspect: number, hudTop: number, hudBottom: n
     return new THREE.Vector3(Math.sin(a) * table.r, 0, Math.cos(a) * table.r);
   });
   const camera = fitEyes(eye, [[...rim, ...pts, ...heads], [...rim, ...pts], pts], aspect, hudTop, hudBottom, portrait ? 80 : 62);
-  return { seats, deck, discard, toss, handMine, table, eye, camera, portrait };
+  return { seats, deck, discard, toss, handMine, table, eye, camera, portrait, figures };
 }
